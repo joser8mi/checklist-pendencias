@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Pendências</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#16a34a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-xl">
+      <h1 class="text-xl font-bold text-green-400 mb-1">Registro de Pendências</h1>
+      <p class="text-xs text-slate-400 mb-6">Entre com seu e-mail cadastrado</p>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">E-mail</label>
+          <input id="loginEmail" type="email" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Senha</label>
+          <input id="loginPass" type="password" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 rounded-lg text-sm">
+          Entrar
+        </button>
+        <p id="loginError" class="text-xs text-red-400 hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="appScreen" class="hidden max-w-2xl mx-auto pb-24">
+    <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="font-bold text-green-400 text-base">Checklist Pendências</h1>
+        <p id="statusNet" class="text-[11px] text-slate-400">Verificando conexão...</p>
+      </div>
+      <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Sair</button>
+    </header>
+
+    <!-- ABAS -->
+    <nav class="grid grid-cols-3 bg-slate-900 border-b border-slate-800 text-xs font-semibold">
+      <button onclick="showTab('form')" id="tab-form" class="py-3 border-b-2 border-green-500 text-green-400">Novo Registro</button>
+      <button onclick="showTab('queue')" id="tab-queue" class="py-3 border-b-2 border-transparent text-slate-400">Fila (<span id="queueCount">0</span>)</button>
+      <button onclick="showTab('list')" id="tab-list" class="py-3 border-b-2 border-transparent text-slate-400">Consultar</button>
+    </nav>
+
+    <!-- ABA 1: FORMULÁRIO -->
+    <main id="view-form" class="p-4">
+      <form id="pendenciaForm" class="space-y-6">
+        <div id="dynamicFields" class="space-y-4"></div>
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3.5 rounded-xl shadow-lg">
+          Salvar Registro (Offline / Online)
+        </button>
+      </form>
+    </main>
+
+    <!-- ABA 2: FILA OFFLINE -->
+    <main id="view-queue" class="hidden p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200">Registros salvos no aparelho</h2>
+        <button onclick="syncQueue()" id="syncBtn" class="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-4 py-2 rounded-lg">
+          Sincronizar Agora
+        </button>
+      </div>
+      <div id="queueList" class="space-y-3 text-sm"></div>
+    </main>
+
+    <!-- ABA 3: CONSULTA -->
+    <main id="view-list" class="hidden p-4 space-y-4">
+      <div class="flex gap-2">
+        <input id="filterFrota" type="number" placeholder="Filtrar Frota..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" oninput="renderRecords()" />
+        <button onclick="loadRecords()" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg text-xs font-semibold">Atualizar</button>
+        <button onclick="exportCSV()" class="bg-green-700 hover:bg-green-600 px-3 py-2 rounded-lg text-xs font-semibold">Excel/CSV</button>
+      </div>
+      <div id="recordsList" class="space-y-3"></div>
+    </main>
+  </div>
+
+  <!-- MODAL DETALHES + GALERIA -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/80 p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl mx-auto p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 id="modalTitle" class="font-bold text-green-400">Detalhes</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-sm">Fechar ✕</button>
+      </div>
+      <div id="modalBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // COLE SUA PUBLISHABLE KEY AQUI EMBAIXO (dentro das aspas)
+    // =====================================================================
+    const SUPABASE_URL = 'https://duskhimrksbxubfgmypx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_yyLK78Rx4RgdIAzMO3HlIw_S9b9fd5z';
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // --- DEFINIÇÃO DAS 56 PERGUNTAS ---
+    const COLABORADORES = [
+      '4823 FRANCISCO MAURICIO DE LIMA ANDRADE',
+      '4567 DOUGLAS MIRANDA DE OLIVEIRA',
+      '7093 RENAN LEAL FREITAS',
+      '7094 RICARDO LEAL FREITAS',
+      '5540 JOAO VICTOR',
+      '5746 VALMIR MELO DA SILVA',
+      '6822 JOSE RODRIGO MATEUS PEREIRA'
+    ];
+
+    const FIELDS = [
+      { section: '1. Registro da Frota' },
+      { name: 'frota', label: '1. FROTA *', type: 'number', req: true },
+      { name: 'foto_frota', label: '2. FOTO DA FROTA *', type: 'file', req: true },
+      { name: 'data', label: '3. DATA *', type: 'date', req: true },
+      { name: 'horario_inicio', label: '4. HORÁRIO DE INÍCIO', type: 'time' },
+      { name: 'colaborador', label: '5. COLABORADOR', type: 'select', opts: COLABORADORES },
+      { name: 'km_horimetro', label: '6. KM OU HORÍMETRO *', type: 'text', req: true },
+      { name: 'foto_km_horimetro', label: '7. FOTO KM OU HORÍMETRO *', type: 'file', req: true },
+      { name: 'descricao_pendencia', label: '8. DESCRIÇÃO DA PENDÊNCIA *', type: 'textarea', req: true },
+
+      { section: '2. Checklist Periféricos — Trimble' },
+      { name: 'tem_trimble', label: '9. EQUIPAMENTO TEM TRIMBLE?', type: 'radio', opts: ['SIM', 'NÃO'] },
+      { name: 'trimble_funcionando', label: '10. TRIMBLE ESTÁ FUNCIONANDO? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_trimble', 'SIM'] },
+      { name: 'serial_trimble_duo', label: '11. SERIAL TRIMBLE DUO', type: 'text', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'foto_serial_trimble_duo', label: '12. FOTO SERIAL TRIMBLE DUO *', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'serial_vmov', label: '13. SERIAL VMOV *', type: 'text', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'foto_serial_vmov', label: '14. FOTO SERIAL VMOV *', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'imagem_camera_1', label: '15. IMAGEM CÂMERA 1 *', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'imagem_camera_2', label: '16. IMAGEM CÂMERA 2 *', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'imagem_camera_3', label: '17. IMAGEM CÂMERA 3', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'imagem_camera_4', label: '18. IMAGEM CÂMERA 4', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+      { name: 'imagem_camera_5', label: '19. IMAGEM CÂMERA 5', type: 'file', showIf: ['tem_trimble', 'SIM'] },
+
+      { section: '3. Chip de Abastecimento' },
+      { name: 'tem_chip_abastecimento', label: '20. EQUIPAMENTO TEM CHIP ABASTECIMENTO? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
+      { name: 'imagem_chip', label: '21. IMAGEM CHIP *', type: 'file', showIf: ['tem_chip_abastecimento', 'SIM'] },
+      { name: 'funcionamento_chip', label: '22. FUNCIONAMENTO DO CHIP *', type: 'radio', opts: ['OK', 'NÃO FAZ LEITURA', 'NÃO RECONHECE DATAPASS',
