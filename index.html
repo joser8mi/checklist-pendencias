@@ -16,14 +16,14 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-xl">
       <h1 class="text-xl font-bold text-green-400 mb-1">Registro de Pendências</h1>
       <p class="text-xs text-slate-400 mb-6">Entre com seu e-mail cadastrado</p>
-      <div id="loginForm" class="space-y-4">
+      <div class="space-y-4">
         <div>
           <label class="block text-xs text-slate-300 mb-1">E-mail</label>
-          <input id="loginEmail" type="email" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="loginEmail" type="email" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">Senha</label>
-          <input id="loginPass" type="password" required onkeydown="if(event.key==='Enter') fazerLogin()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="loginPass" type="password" onkeydown="if(event.key==='Enter') fazerLogin()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
         <button id="loginBtn" type="button" onclick="fazerLogin()" class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 rounded-lg text-sm">
           Entrar
@@ -43,14 +43,12 @@
       <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Sair</button>
     </header>
 
-    <!-- ABAS -->
     <nav class="grid grid-cols-3 bg-slate-900 border-b border-slate-800 text-xs font-semibold">
       <button onclick="showTab('form')" id="tab-form" class="py-3 border-b-2 border-green-500 text-green-400">Novo Registro</button>
       <button onclick="showTab('queue')" id="tab-queue" class="py-3 border-b-2 border-transparent text-slate-400">Fila (<span id="queueCount">0</span>)</button>
       <button onclick="showTab('list')" id="tab-list" class="py-3 border-b-2 border-transparent text-slate-400">Consultar</button>
     </nav>
 
-    <!-- ABA 1: FORMULÁRIO -->
     <main id="view-form" class="p-4">
       <form id="pendenciaForm" class="space-y-6">
         <div id="dynamicFields" class="space-y-4"></div>
@@ -60,7 +58,6 @@
       </form>
     </main>
 
-    <!-- ABA 2: FILA OFFLINE -->
     <main id="view-queue" class="hidden p-4 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-200">Registros salvos no aparelho</h2>
@@ -71,7 +68,6 @@
       <div id="queueList" class="space-y-3 text-sm"></div>
     </main>
 
-    <!-- ABA 3: CONSULTA -->
     <main id="view-list" class="hidden p-4 space-y-4">
       <div class="flex gap-2">
         <input id="filterFrota" type="number" placeholder="Filtrar Frota..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" oninput="renderRecords()" />
@@ -82,7 +78,7 @@
     </main>
   </div>
 
-  <!-- MODAL DETALHES + GALERIA -->
+  <!-- MODAL DETALHES -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/80 p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl mx-auto p-5 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -96,14 +92,12 @@
   <script>
     const SUPABASE_URL = 'https://duskhimrksbxubfgmypx.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yyLK78Rx4RgdIAzMO3HlIw_S9b9fd5z';
-
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // --- DEFINIÇÃO DAS 56 PERGUNTAS ---
     const COLABORADORES = [
       '4823 FRANCISCO MAURICIO DE LIMA ANDRADE',
       '4567 DOUGLAS MIRANDA DE OLIVEIRA',
@@ -124,7 +118,6 @@
       { name: 'km_horimetro', label: '6. KM OU HORÍMETRO *', type: 'text', req: true },
       { name: 'foto_km_horimetro', label: '7. FOTO KM OU HORÍMETRO *', type: 'file', req: true },
       { name: 'descricao_pendencia', label: '8. DESCRIÇÃO DA PENDÊNCIA *', type: 'textarea', req: true },
-
       { section: '2. Checklist Periféricos — Trimble' },
       { name: 'tem_trimble', label: '9. EQUIPAMENTO TEM TRIMBLE?', type: 'radio', opts: ['SIM', 'NÃO'] },
       { name: 'trimble_funcionando', label: '10. TRIMBLE ESTÁ FUNCIONANDO? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_trimble', 'SIM'] },
@@ -137,15 +130,13 @@
       { name: 'imagem_camera_3', label: '17. IMAGEM CÂMERA 3', type: 'file', showIf: ['tem_trimble', 'SIM'] },
       { name: 'imagem_camera_4', label: '18. IMAGEM CÂMERA 4', type: 'file', showIf: ['tem_trimble', 'SIM'] },
       { name: 'imagem_camera_5', label: '19. IMAGEM CÂMERA 5', type: 'file', showIf: ['tem_trimble', 'SIM'] },
-
       { section: '3. Chip de Abastecimento' },
       { name: 'tem_chip_abastecimento', label: '20. EQUIPAMENTO TEM CHIP ABASTECIMENTO? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
       { name: 'imagem_chip', label: '21. IMAGEM CHIP *', type: 'file', showIf: ['tem_chip_abastecimento', 'SIM'] },
       { name: 'funcionamento_chip', label: '22. FUNCIONAMENTO DO CHIP *', type: 'radio', opts: ['OK', 'NÃO FAZ LEITURA', 'NÃO RECONHECE DATAPASS', 'NÃO ESTOU COM PROGRAMADOR EM MÃOS'], showIf: ['tem_chip_abastecimento', 'SIM'] },
-
       { section: '4. Solinftec' },
       { name: 'tem_solinftec', label: '23. EQUIPAMENTO TEM SOLINFTEC? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
-      { name: 'antenas_solinftec_funcionando', label: '24. ANTENAS SOLINFTEC FUNCIONANDO? (GPS, GPRS, ZIGBEE) *', type: 'radio', opts: ['OK', 'AVARIA'], showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'antenas_solinftec_funcionando', label: '24. ANTENAS SOLINFTEC FUNCIONANDO? *', type: 'radio', opts: ['OK', 'AVARIA'], showIf: ['tem_solinftec', 'SIM'] },
       { name: 'foto_antenas_solinftec', label: '25. FOTO ANTENAS SOLINFTEC *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
       { name: 'tela_solinftec_funcionando', label: '26. TELA SOLINFTEC ESTÁ FUNCIONANDO? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_solinftec', 'SIM'] },
       { name: 'serial_tela_solinftec', label: '27. SERIAL TELA SOLINFTEC *', type: 'text', showIf: ['tem_solinftec', 'SIM'] },
@@ -156,17 +147,15 @@
       { name: 'foto_serial_bordo', label: '32. FOTO SERIAL BORDO *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
       { name: 'tem_cartao_sd_cf', label: '33. ESTÁ COM CARTÃO SD OU CF? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_solinftec', 'SIM'] },
       { name: 'foto_cartao_sd_cf', label: '34. FOTO CARTÃO SD OU CF *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
-      { name: 'instalacao_solinftec_organizada', label: '35. INSTALAÇÃO SOLINFTEC ESTÁ ORGANIZADA? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'instalacao_solinftec_organizada', label: '35. INSTALAÇÃO SOLINFTEC ORGANIZADA? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_solinftec', 'SIM'] },
       { name: 'foto_organizacao_solinftec', label: '36. FOTO ORGANIZAÇÃO SOLINFTEC *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
-
       { section: '5. Rádio Comunicação' },
       { name: 'tem_radio', label: '37. EQUIPAMENTO TEM RÁDIO COMUNICAÇÃO? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
       { name: 'radio_funcionando', label: '38. RÁDIO ESTÁ FUNCIONANDO? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_radio', 'SIM'] },
       { name: 'serial_radio', label: '39. SERIAL RÁDIO', type: 'text', showIf: ['tem_radio', 'SIM'] },
       { name: 'foto_serial_radio', label: '40. FOTO SERIAL RÁDIO *', type: 'file', showIf: ['tem_radio', 'SIM'] },
-      { name: 'instalacao_radio_organizada', label: '41. INSTALAÇÃO DO RÁDIO ESTÁ ORGANIZADA? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_radio', 'SIM'] },
-      { name: 'foto_organizacao_radio', label: '42. FOTO ORGANIZAÇÃO INSTALAÇÃO DO RÁDIO', type: 'file', showIf: ['tem_radio', 'SIM'] },
-
+      { name: 'instalacao_radio_organizada', label: '41. INSTALAÇÃO DO RÁDIO ORGANIZADA? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_radio', 'SIM'] },
+      { name: 'foto_organizacao_radio', label: '42. FOTO ORGANIZAÇÃO RÁDIO', type: 'file', showIf: ['tem_radio', 'SIM'] },
       { section: '6. Piloto Automático' },
       { name: 'tem_piloto_automatico', label: '43. EQUIPAMENTO POSSUI PILOTO AUTOMÁTICO? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
       { name: 'piloto_funcionando', label: '44. PILOTO ESTÁ FUNCIONANDO? *', type: 'radio', opts: ['OK', 'AVARIA'], showIf: ['tem_piloto_automatico', 'SIM'] },
@@ -174,7 +163,6 @@
       { name: 'foto_serial_tela_piloto', label: '46. FOTO SERIAL TELA PILOTO *', type: 'file', showIf: ['tem_piloto_automatico', 'SIM'] },
       { name: 'serial_receptor', label: '47. SERIAL RECEPTOR *', type: 'text', showIf: ['tem_piloto_automatico', 'SIM'] },
       { name: 'foto_serial_receptor', label: '48. FOTO SERIAL RECEPTOR *', type: 'file', showIf: ['tem_piloto_automatico', 'SIM'] },
-
       { section: '7. Registro e Encerramento' },
       { name: 'foto_pendencia_antes', label: '49. FOTO REGISTRO DA PENDÊNCIA (ANTES) *', type: 'file', req: true },
       { name: 'pendencia_resolvida', label: '50. PENDÊNCIA FOI RESOLVIDA?', type: 'radio', opts: ['SIM', 'NÃO'] },
@@ -186,7 +174,6 @@
       { name: 'horario_encerramento', label: '56. HORÁRIO ENCERRAMENTO PENDÊNCIA *', type: 'time', req: true }
     ];
 
-    // --- INDEXEDDB (ARMAZENAMENTO OFFLINE) ---
     let db;
     const reqDB = indexedDB.open('PendenciasOfflineDB', 1);
     reqDB.onupgradeneeded = (e) => {
@@ -195,47 +182,39 @@
     };
     reqDB.onsuccess = (e) => { db = e.target.result; updateQueueUI(); };
 
-    function saveLocal(record) {
-      return new Promise((res, rej) => {
-        const tx = db.transaction('fila', 'readwrite');
-        tx.objectStore('fila').add(record);
-        tx.oncomplete = () => { updateQueueUI(); res(); };
-        tx.onerror = rej;
-      });
-    }
+    const saveLocal = (rec) => new Promise((res, rej) => {
+      const tx = db.transaction('fila', 'readwrite');
+      tx.objectStore('fila').add(rec);
+      tx.oncomplete = () => { updateQueueUI(); res(); };
+      tx.onerror = rej;
+    });
 
-    function getAllLocal() {
-      return new Promise((res) => {
-        if (!db) return res([]);
-        const tx = db.transaction('fila', 'readonly');
-        const req = tx.objectStore('fila').getAll();
-        req.onsuccess = () => res(req.result || []);
-      });
-    }
+    const getAllLocal = () => new Promise((res) => {
+      if (!db) return res([]);
+      const req = db.transaction('fila', 'readonly').objectStore('fila').getAll();
+      req.onsuccess = () => res(req.result || []);
+    });
 
-    function deleteLocal(localId) {
-      return new Promise((res) => {
-        const tx = db.transaction('fila', 'readwrite');
-        tx.objectStore('fila').delete(localId);
-        tx.oncomplete = () => { updateQueueUI(); res(); };
-      });
-    }
+    const deleteLocal = (id) => new Promise((res) => {
+      const tx = db.transaction('fila', 'readwrite');
+      tx.objectStore('fila').delete(id);
+      tx.oncomplete = () => { updateQueueUI(); res(); };
+    });
 
-    // --- COMPRESSÃO DE IMAGEM (MÁX 1024px, ~120KB) ---
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const canvas = document.createElement('canvas');
+            const c = document.createElement('canvas');
             const max = 1024;
             let w = img.width, h = img.height;
             if (w > h && w > max) { h *= max / w; w = max; }
             else if (h > max) { w *= max / h; h = max; }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.72);
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            c.toBlob((blob) => resolve(blob), 'image/jpeg', 0.72);
           };
           img.src = e.target.result;
         };
@@ -243,68 +222,52 @@
       });
     }
 
-    // --- RENDERIZAÇÃO DO FORMULÁRIO ---
     const compressedPhotos = {};
     function buildForm() {
-      const container = document.getElementById('dynamicFields');
-      container.innerHTML = '';
+      const box = document.getElementById('dynamicFields');
+      box.innerHTML = '';
       FIELDS.forEach((f) => {
-        if (f.section) {
-          container.insertAdjacentHTML('beforeend', `<h2 class="text-sm font-bold text-green-400 border-b border-slate-800 pb-1 pt-3">${f.section}</h2>`);
-          return;
-        }
+        if (f.section) return box.insertAdjacentHTML('beforeend', `<h2 class="text-sm font-bold text-green-400 border-b border-slate-800 pb-1 pt-3">${f.section}</h2>`);
         const wrap = document.createElement('div');
         wrap.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2';
-        wrap.dataset.field = f.name;
         if (f.showIf) {
           wrap.dataset.condField = f.showIf[0];
           wrap.dataset.condVal = f.showIf[1];
           wrap.classList.add('hidden');
         }
-
-        let inputHTML = '';
+        let html = '';
         if (f.type === 'radio') {
-          inputHTML = `<div class="flex flex-wrap gap-3">` + f.opts.map(o =>
-            `<label class="flex items-center gap-1.5 text-xs bg-slate-800 px-3 py-2 rounded-lg cursor-pointer">
-              <input type="radio" name="${f.name}" value="${o}" onchange="evalConditions()" class="accent-green-500"> ${o}
-            </label>`
-          ).join('') + `</div>`;
+          html = `<div class="flex flex-wrap gap-3">` + f.opts.map(o => `<label class="flex items-center gap-1.5 text-xs bg-slate-800 px-3 py-2 rounded-lg cursor-pointer"><input type="radio" name="${f.name}" value="${o}" onchange="evalConditions()" class="accent-green-500"> ${o}</label>`).join('') + `</div>`;
         } else if (f.type === 'select') {
-          inputHTML = `<select name="${f.name}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-            <option value="">Selecione...</option>` + f.opts.map(o => `<option value="${o}">${o}</option>`).join('') + `</select>`;
+          html = `<select name="${f.name}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"><option value="">Selecione...</option>` + f.opts.map(o => `<option value="${o}">${o}</option>`).join('') + `</select>`;
         } else if (f.type === 'textarea') {
-          inputHTML = `<textarea name="${f.name}" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></textarea>`;
+          html = `<textarea name="${f.name}" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></textarea>`;
         } else if (f.type === 'file') {
-          inputHTML = `<input type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, '${f.name}')" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-green-400" />
-          <p id="status_${f.name}" class="text-[11px] text-slate-500"></p>`;
+          html = `<input type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, '${f.name}')" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-green-400" /><p id="status_${f.name}" class="text-[11px] text-slate-500"></p>`;
         } else {
-          inputHTML = `<input type="${f.type}" name="${f.name}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />`;
+          html = `<input type="${f.type}" name="${f.name}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />`;
         }
-
-        wrap.innerHTML = `<label class="block text-xs font-semibold text-slate-200">${f.label}</label>${inputHTML}`;
-        container.appendChild(wrap);
+        wrap.innerHTML = `<label class="block text-xs font-semibold text-slate-200">${f.label}</label>${html}`;
+        box.appendChild(wrap);
       });
     }
 
     window.evalConditions = () => {
       document.querySelectorAll('[data-cond-field]').forEach((el) => {
-        const target = el.dataset.condField;
-        const val = el.dataset.condVal;
-        const checked = document.querySelector(`input[name="${target}"]:checked`);
-        el.classList.toggle('hidden', !(checked && checked.value === val));
+        const checked = document.querySelector(`input[name="${el.dataset.condField}"]:checked`);
+        el.classList.toggle('hidden', !(checked && checked.value === el.dataset.condVal));
       });
     };
 
     window.handlePhoto = async (e, name) => {
       const file = e.target.files[0];
       if (!file) return;
-      document.getElementById(`status_${name}`).textContent = 'Comprimindo foto...';
+      document.getElementById(`status_${name}`).textContent = 'Comprimindo...';
       const blob = await compressImage(file);
       compressedPhotos[name] = blob;
       document.getElementById(`status_${name}`).textContent = `Pronta (${Math.round(blob.size / 1024)} KB)`;
     };
 
-    // --- ENVIO DO FORMULÁRIO ---
     document.getElementById('pendenciaForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -315,48 +278,33 @@
         if (val) data[f.name] = f.type === 'number' ? Number(val) : val;
       });
       if (!data.frota || !data.data) return alert('Preencha pelo menos Frota e Data.');
-
       await saveLocal({ data, photos: { ...compressedPhotos }, savedAt: new Date().toLocaleString('pt-BR') });
       e.target.reset();
       Object.keys(compressedPhotos).forEach(k => delete compressedPhotos[k]);
       document.querySelectorAll('[id^="status_"]').forEach(el => el.textContent = '');
       evalConditions();
-
-      if (navigator.onLine) {
-        alert('Salvo! Tentando sincronizar agora...');
-        await syncQueue();
-      } else {
-        alert('Sem internet: registro salvo na Fila Offline do aparelho!');
-      }
+      if (navigator.onLine) { alert('Salvo! Sincronizando...'); await syncQueue(); }
+      else alert('Sem internet: salvo na Fila Offline!');
     });
 
-    // --- SINCRONIZAÇÃO COM SUPABASE ---
     window.syncQueue = async () => {
-      if (!navigator.onLine) return alert('Você está sem internet no momento.');
+      if (!navigator.onLine) return alert('Você está sem internet.');
       const items = await getAllLocal();
-      if (!items.length) return alert('Nenhum registro pendente na fila.');
-
+      if (!items.length) return alert('Fila vazia.');
       const btn = document.getElementById('syncBtn');
       btn.disabled = true; btn.textContent = 'Sincronizando...';
-
       for (const item of items) {
         try {
           const payload = { ...item.data };
           for (const [field, blob] of Object.entries(item.photos || {})) {
             const path = `frota_${payload.frota}/${Date.now()}_${field}.jpg`;
             const { error: upErr } = await sb.storage.from('fotos-pendencias').upload(path, blob, { contentType: 'image/jpeg' });
-            if (!upErr) {
-              const { data: pub } = sb.storage.from('fotos-pendencias').getPublicUrl(path);
-              payload[field] = pub.publicUrl;
-            }
+            if (!upErr) payload[field] = sb.storage.from('fotos-pendencias').getPublicUrl(path).data.publicUrl;
           }
           const { error } = await sb.from('registro_pendencias').insert([payload]);
           if (error) throw error;
           await deleteLocal(item.localId);
-        } catch (err) {
-          console.error(err);
-          alert('Erro ao sincronizar frota ' + item.data.frota + ': ' + err.message);
-        }
+        } catch (err) { alert('Erro frota ' + item.data.frota + ': ' + err.message); }
       }
       btn.disabled = false; btn.textContent = 'Sincronizar Agora';
       updateQueueUI();
@@ -365,18 +313,13 @@
     async function updateQueueUI() {
       const items = await getAllLocal();
       document.getElementById('queueCount').textContent = items.length;
-      const list = document.getElementById('queueList');
-      list.innerHTML = items.length ? items.map(i => `
+      document.getElementById('queueList').innerHTML = items.length ? items.map(i => `
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex justify-between items-center">
-          <div>
-            <p class="font-bold text-green-400">Frota ${i.data.frota}</p>
-            <p class="text-xs text-slate-400">${i.savedAt} • ${Object.keys(i.photos || {}).length} fotos</p>
-          </div>
+          <div><p class="font-bold text-green-400">Frota ${i.data.frota}</p><p class="text-xs text-slate-400">${i.savedAt} • ${Object.keys(i.photos || {}).length} fotos</p></div>
           <span class="text-[11px] bg-amber-500/20 text-amber-300 px-2 py-1 rounded">Pendente</span>
         </div>`).join('') : '<p class="text-slate-500 text-xs">Fila vazia. Tudo sincronizado!</p>';
     }
 
-    // --- CONSULTA E GALERIA ---
     let allRecords = [];
     window.loadRecords = async () => {
       const { data, error } = await sb.from('registro_pendencias').select('*').order('created_at', { ascending: false }).limit(100);
@@ -387,14 +330,12 @@
 
     window.renderRecords = () => {
       const q = document.getElementById('filterFrota').value.trim();
-      const filtered = q ? allRecords.filter(r => String(r.frota).includes(q)) : allRecords;
-      document.getElementById('recordsList').innerHTML = filtered.map((r, idx) => `
+      const list = q ? allRecords.filter(r => String(r.frota).includes(q)) : allRecords;
+      document.getElementById('recordsList').innerHTML = list.map((r, idx) => `
         <div onclick="openDetail(${idx})" class="bg-slate-900 border border-slate-800 hover:border-green-500/50 rounded-xl p-3.5 cursor-pointer">
           <div class="flex justify-between items-center">
             <span class="font-bold text-green-400 text-sm">Frota ${r.frota}</span>
-            <span class="text-[11px] px-2 py-0.5 rounded ${r.pendencia_resolvida === 'SIM' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}">
-              ${r.pendencia_resolvida === 'SIM' ? 'Resolvida' : 'Pendente'}
-            </span>
+            <span class="text-[11px] px-2 py-0.5 rounded ${r.pendencia_resolvida === 'SIM' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}">${r.pendencia_resolvida === 'SIM' ? 'Resolvida' : 'Pendente'}</span>
           </div>
           <p class="text-xs text-slate-300 mt-1 line-clamp-2">${r.descricao_pendencia || ''}</p>
           <p class="text-[11px] text-slate-500 mt-1">${r.data || ''} • ${r.colaborador || r.usuario_email}</p>
@@ -404,19 +345,15 @@
     window.openDetail = (idx) => {
       const r = allRecords[idx];
       document.getElementById('modalTitle').textContent = `Frota ${r.frota} — ${r.data}`;
-      const photos = [];
-      const rows = [];
+      const photos = [], rows = [];
       for (const [k, v] of Object.entries(r)) {
         if (!v || k === 'id') continue;
         if (typeof v === 'string' && v.startsWith('http')) photos.push({ label: k, url: v });
         else rows.push(`<div class="flex justify-between border-b border-slate-800 py-1"><span class="text-slate-400">${k}</span><span class="text-slate-100 text-right">${v}</span></div>`);
       }
-      document.getElementById('modalBody').innerHTML = `
-        <div class="space-y-1">${rows.join('')}</div>
-        ${photos.length ? `<h4 class="font-bold text-green-400 pt-2">Fotos (${photos.length})</h4>
-        <div class="grid grid-cols-2 gap-2">${photos.map(p => `<a href="${p.url}" target="_blank" class="block bg-slate-800 rounded-lg overflow-hidden">
-          <img src="${p.url}" class="w-full h-32 object-cover" /><p class="p-1 text-[10px] truncate text-slate-300">${p.label}</p></a>`).join('')}</div>` : ''}
-      `;
+      document.getElementById('modalBody').innerHTML = `<div class="space-y-1">${rows.join('')}</div>` +
+        (photos.length ? `<h4 class="font-bold text-green-400 pt-2">Fotos (${photos.length})</h4><div class="grid grid-cols-2 gap-2">` +
+        photos.map(p => `<a href="${p.url}" target="_blank" class="block bg-slate-800 rounded-lg overflow-hidden"><img src="${p.url}" class="w-full h-32 object-cover" /><p class="p-1 text-[10px] truncate text-slate-300">${p.label}</p></a>`).join('') + `</div>` : '');
       document.getElementById('detailModal').classList.remove('hidden');
     };
     window.closeModal = () => document.getElementById('detailModal').classList.add('hidden');
@@ -431,13 +368,10 @@
       a.click();
     };
 
-    // --- NAVEGAÇÃO E AUTH ---
     window.showTab = (tab) => {
       ['form', 'queue', 'list'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`tab-${t}`).className = t === tab
-          ? 'py-3 border-b-2 border-green-500 text-green-400'
-          : 'py-3 border-b-2 border-transparent text-slate-400';
+        document.getElementById(`tab-${t}`).className = t === tab ? 'py-3 border-b-2 border-green-500 text-green-400' : 'py-3 border-b-2 border-transparent text-slate-400';
       });
       if (tab === 'list') loadRecords();
       if (tab === 'queue') updateQueueUI();
@@ -458,19 +392,14 @@
       const el = document.getElementById('loginError');
       const btn = document.getElementById('loginBtn');
       el.classList.add('hidden');
-
       if (!email || !password) {
         el.textContent = 'Preencha e-mail e senha.';
         el.classList.remove('hidden');
         return;
       }
-
-      btn.disabled = true;
-      btn.textContent = 'Entrando...';
+      btn.disabled = true; btn.textContent = 'Entrando...';
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-      btn.textContent = 'Entrar';
-
+      btn.disabled = false; btn.textContent = 'Entrar';
       if (error) {
         el.textContent = 'Erro: ' + error.message;
         el.classList.remove('hidden');
@@ -481,10 +410,9 @@
 
     window.logout = async () => { await sb.auth.signOut(); checkSession(); };
 
-    function updateNet() {
-      const el = document.getElementById('statusNet');
-      el.textContent = navigator.onLine ? '🟢 Online (pronto para sincronizar)' : '🟡 Offline (salvando no aparelho)';
-    }
+    const updateNet = () => {
+      document.getElementById('statusNet').textContent = navigator.onLine ? '🟢 Online (pronto para sincronizar)' : '🟡 Offline (salvando no aparelho)';
+    };
     window.addEventListener('online', updateNet);
     window.addEventListener('offline', updateNet);
     updateNet();
