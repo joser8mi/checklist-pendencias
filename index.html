@@ -16,20 +16,20 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-xl">
       <h1 class="text-xl font-bold text-green-400 mb-1">Registro de Pendências</h1>
       <p class="text-xs text-slate-400 mb-6">Entre com seu e-mail cadastrado</p>
-      <form id="loginForm" class="space-y-4">
+      <div id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs text-slate-300 mb-1">E-mail</label>
           <input id="loginEmail" type="email" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">Senha</label>
-          <input id="loginPass" type="password" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="loginPass" type="password" required onkeydown="if(event.key==='Enter') fazerLogin()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
-        <button type="submit" class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 rounded-lg text-sm">
+        <button id="loginBtn" type="button" onclick="fazerLogin()" class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 rounded-lg text-sm">
           Entrar
         </button>
         <p id="loginError" class="text-xs text-red-400 hidden"></p>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -94,9 +94,6 @@
   </div>
 
   <script>
-    // =====================================================================
-    // COLE SUA PUBLISHABLE KEY AQUI EMBAIXO (dentro das aspas)
-    // =====================================================================
     const SUPABASE_URL = 'https://duskhimrksbxubfgmypx.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yyLK78Rx4RgdIAzMO3HlIw_S9b9fd5z';
 
@@ -144,4 +141,13 @@
       { section: '3. Chip de Abastecimento' },
       { name: 'tem_chip_abastecimento', label: '20. EQUIPAMENTO TEM CHIP ABASTECIMENTO? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
       { name: 'imagem_chip', label: '21. IMAGEM CHIP *', type: 'file', showIf: ['tem_chip_abastecimento', 'SIM'] },
-      { name: 'funcionamento_chip', label: '22. FUNCIONAMENTO DO CHIP *', type: 'radio', opts: ['OK', 'NÃO FAZ LEITURA', 'NÃO RECONHECE DATAPASS',
+      { name: 'funcionamento_chip', label: '22. FUNCIONAMENTO DO CHIP *', type: 'radio', opts: ['OK', 'NÃO FAZ LEITURA', 'NÃO RECONHECE DATAPASS', 'NÃO ESTOU COM PROGRAMADOR EM MÃOS'], showIf: ['tem_chip_abastecimento', 'SIM'] },
+
+      { section: '4. Solinftec' },
+      { name: 'tem_solinftec', label: '23. EQUIPAMENTO TEM SOLINFTEC? *', type: 'radio', opts: ['SIM', 'NÃO'], req: true },
+      { name: 'antenas_solinftec_funcionando', label: '24. ANTENAS SOLINFTEC FUNCIONANDO? (GPS, GPRS, ZIGBEE) *', type: 'radio', opts: ['OK', 'AVARIA'], showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'foto_antenas_solinftec', label: '25. FOTO ANTENAS SOLINFTEC *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'tela_solinftec_funcionando', label: '26. TELA SOLINFTEC ESTÁ FUNCIONANDO? *', type: 'radio', opts: ['SIM', 'NÃO'], showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'serial_tela_solinftec', label: '27. SERIAL TELA SOLINFTEC *', type: 'text', showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'foto_tela_serial_solinftec', label: '28. FOTO TELA SERIAL SOLINFTEC *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
+      { name: 'foto_estado_geral_tela_solinftec', label: '29. FOTO ESTADO GERAL TELA SOLINFTEC *', type: 'file', showIf: ['tem_solinftec', 'SIM'] },
